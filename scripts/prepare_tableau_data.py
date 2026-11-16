@@ -38,6 +38,21 @@ SATISFACTION_FIELDS = (
     "RelationshipSatisfaction",
     "WorkLifeBalance",
 )
+EXPECTED_FILTER_DOMAINS = {
+    "BusinessTravel": {"Non-Travel", "Travel_Frequently", "Travel_Rarely"},
+    "Department": {"Human Resources", "Research & Development", "Sales"},
+    "EducationField": {
+        "Human Resources", "Life Sciences", "Marketing", "Medical", "Other",
+        "Technical Degree",
+    },
+    "Gender": {"Female", "Male"},
+    "JobRole": {
+        "Healthcare Representative", "Human Resources", "Laboratory Technician",
+        "Manager", "Manufacturing Director", "Research Director",
+        "Research Scientist", "Sales Executive", "Sales Representative",
+    },
+    "MaritalStatus": {"Divorced", "Married", "Single"},
+}
 
 
 def age_band(age: int) -> str:
@@ -142,6 +157,14 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                 if value not in range(1, 5):
                     raise ValueError(
                         f"{field} must be between 1 and 4 on CSV line {line_number}."
+                    )
+
+            for field, expected_values in EXPECTED_FILTER_DOMAINS.items():
+                if row[field] not in expected_values:
+                    allowed = ", ".join(sorted(expected_values))
+                    raise ValueError(
+                        f"Unexpected {field} value on CSV line {line_number}: "
+                        f"{row[field]!r}. Expected one of: {allowed}."
                     )
 
             expected_attrition = int(row["Attrition"] == "Yes")

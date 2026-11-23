@@ -53,6 +53,15 @@ EXPECTED_FILTER_DOMAINS = {
     },
     "MaritalStatus": {"Divorced", "Married", "Single"},
 }
+EXPECTED_SOURCE_DOMAINS = {
+    "EmployeeCount": {"1"},
+    "Over18": {"Y"},
+    "StandardHours": {"80"},
+    "Education": {"1", "2", "3", "4", "5"},
+    "JobLevel": {"1", "2", "3", "4", "5"},
+    "PerformanceRating": {"3", "4"},
+    "StockOptionLevel": {"0", "1", "2", "3"},
+}
 
 
 def age_band(age: int) -> str:
@@ -112,6 +121,16 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
             )
 
         for line_number, row in enumerate(reader, start=2):
+            blank_fields = [
+                field for field in expected_columns
+                if not row[field].strip()
+            ]
+            if blank_fields:
+                raise ValueError(
+                    f"Blank source value on CSV line {line_number}: "
+                    f"{', '.join(blank_fields)}."
+                )
+
             try:
                 employee_number = int(row["EmployeeNumber"])
                 age = int(row["Age"])
@@ -160,6 +179,14 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                     )
 
             for field, expected_values in EXPECTED_FILTER_DOMAINS.items():
+                if row[field] not in expected_values:
+                    allowed = ", ".join(sorted(expected_values))
+                    raise ValueError(
+                        f"Unexpected {field} value on CSV line {line_number}: "
+                        f"{row[field]!r}. Expected one of: {allowed}."
+                    )
+
+            for field, expected_values in EXPECTED_SOURCE_DOMAINS.items():
                 if row[field] not in expected_values:
                     allowed = ", ".join(sorted(expected_values))
                     raise ValueError(

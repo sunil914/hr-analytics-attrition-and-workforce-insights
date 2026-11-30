@@ -62,6 +62,13 @@ EXPECTED_SOURCE_DOMAINS = {
     "PerformanceRating": {"3", "4"},
     "StockOptionLevel": {"0", "1", "2", "3"},
 }
+EXPECTED_NUMERIC_RANGES = {
+    "Age": (18, 60),
+    "MonthlyIncome": (1_009, 19_999),
+    "YearsAtCompany": (0, 40),
+    "TotalWorkingYears": (0, 40),
+}
+
 
 
 def age_band(age: int) -> str:
@@ -153,12 +160,24 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                 raise ValueError(f"Duplicate EmployeeNumber: {employee_number}")
             employee_numbers.add(employee_number)
 
-            if employee_number <= 0 or age <= 0 or income <= 0:
+            if employee_number <= 0:
                 raise ValueError(
-                    "EmployeeNumber, Age and MonthlyIncome must be positive on "
-                    f"CSV line {line_number}."
+                    f"EmployeeNumber must be positive on CSV line {line_number}."
                 )
-            if tenure < 0 or tenure > total_working_years:
+            numeric_values = {
+                "Age": age,
+                "MonthlyIncome": income,
+                "YearsAtCompany": tenure,
+                "TotalWorkingYears": total_working_years,
+            }
+            for field, (minimum, maximum) in EXPECTED_NUMERIC_RANGES.items():
+                value = numeric_values[field]
+                if not minimum <= value <= maximum:
+                    raise ValueError(
+                        f"{field} must be between {minimum:,} and "
+                        f"{maximum:,} on CSV line {line_number}."
+                    )
+            if tenure > total_working_years:
                 raise ValueError(
                     f"Invalid company tenure on CSV line {line_number}."
                 )

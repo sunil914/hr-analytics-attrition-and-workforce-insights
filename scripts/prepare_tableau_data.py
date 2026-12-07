@@ -67,6 +67,13 @@ EXPECTED_NUMERIC_RANGES = {
     "MonthlyIncome": (1_009, 19_999),
     "YearsAtCompany": (0, 40),
     "TotalWorkingYears": (0, 40),
+    "DailyRate": (102, 1_499),
+    "DistanceFromHome": (1, 29),
+    "HourlyRate": (30, 100),
+    "MonthlyRate": (2_094, 26_999),
+    "NumCompaniesWorked": (0, 9),
+    "PercentSalaryHike": (11, 25),
+    "TrainingTimesLastYear": (0, 6),
 }
 
 
@@ -148,6 +155,13 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                 role_years = int(row["YearsInCurrentRole"])
                 promotion_years = int(row["YearsSinceLastPromotion"])
                 manager_years = int(row["YearsWithCurrManager"])
+                daily_rate = int(row["DailyRate"])
+                distance_from_home = int(row["DistanceFromHome"])
+                hourly_rate = int(row["HourlyRate"])
+                monthly_rate = int(row["MonthlyRate"])
+                companies_worked = int(row["NumCompaniesWorked"])
+                salary_hike = int(row["PercentSalaryHike"])
+                training_times = int(row["TrainingTimesLastYear"])
                 satisfaction = {
                     field: int(row[field]) for field in SATISFACTION_FIELDS
                 }
@@ -169,6 +183,13 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                 "MonthlyIncome": income,
                 "YearsAtCompany": tenure,
                 "TotalWorkingYears": total_working_years,
+                "DailyRate": daily_rate,
+                "DistanceFromHome": distance_from_home,
+                "HourlyRate": hourly_rate,
+                "MonthlyRate": monthly_rate,
+                "NumCompaniesWorked": companies_worked,
+                "PercentSalaryHike": salary_hike,
+                "TrainingTimesLastYear": training_times,
             }
             for field, (minimum, maximum) in EXPECTED_NUMERIC_RANGES.items():
                 value = numeric_values[field]

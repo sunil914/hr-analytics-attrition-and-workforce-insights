@@ -75,6 +75,10 @@ EXPECTED_NUMERIC_RANGES = {
     "PercentSalaryHike": (11, 25),
     "TrainingTimesLastYear": (0, 6),
 }
+EXPECTED_SALARY_HIKE_RANGES = {
+    3: (11, 19),
+    4: (20, 25),
+}
 
 
 
@@ -161,6 +165,7 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                 monthly_rate = int(row["MonthlyRate"])
                 companies_worked = int(row["NumCompaniesWorked"])
                 salary_hike = int(row["PercentSalaryHike"])
+                performance_rating = int(row["PerformanceRating"])
                 training_times = int(row["TrainingTimesLastYear"])
                 satisfaction = {
                     field: int(row[field]) for field in SATISFACTION_FIELDS
@@ -198,6 +203,21 @@ def validate(path: Path) -> tuple[int, int, float, float, float, dict[str, float
                         f"{field} must be between {minimum:,} and "
                         f"{maximum:,} on CSV line {line_number}."
                     )
+            rating_hike_range = EXPECTED_SALARY_HIKE_RANGES.get(
+                performance_rating
+            )
+            if rating_hike_range is None:
+                raise ValueError(
+                    f"Unexpected PerformanceRating on CSV line {line_number}: "
+                    f"{performance_rating}."
+                )
+            minimum_hike, maximum_hike = rating_hike_range
+            if not minimum_hike <= salary_hike <= maximum_hike:
+                raise ValueError(
+                    f"PercentSalaryHike must be between {minimum_hike} and "
+                    f"{maximum_hike} for PerformanceRating "
+                    f"{performance_rating} on CSV line {line_number}."
+                )
             if tenure > total_working_years:
                 raise ValueError(
                     f"Invalid company tenure on CSV line {line_number}."
